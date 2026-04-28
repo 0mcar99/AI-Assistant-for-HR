@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Database - Nova HR</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i data-lucide="shield-check"></i>
+                <span>Nova HR</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <li class="nav-item">
+                    <a href="hr-dashboard.html" class="nav-link">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-jobs.html" class="nav-link">
+                        <i data-lucide="briefcase"></i>
+                        <span>Jobs</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-tasks.html" class="nav-link">
+                        <i data-lucide="check-square"></i>
+                        <span>Tasks</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-candidates.html" class="nav-link active">
+                        <i data-lucide="users"></i>
+                        <span>Candidates</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-copilot.html" class="nav-link">
+                        <i data-lucide="sparkles"></i>
+                        <span>AI HR Copilot</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-analytics.html" class="nav-link">
+                        <i data-lucide="bar-chart-3"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="feedback.html" class="nav-link">
+                        <i data-lucide="message-square"></i>
+                        <span>Feedback</span>
+                    </a>
+                </li>
+            </nav>
+
+            <div class="profile-section">
+                <div class="profile-img" id="userInitial">H</div>
+                <div class="profile-info">
+                    <div style="font-weight: 600; font-size: 0.875rem;" id="userEmail">hr@nova.com</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);" id="userRole">HR MANAGER</div>
+                </div>
+                <a href="#" id="logoutBtn" style="margin-left: auto; color: var(--text-secondary);">
+                    <i data-lucide="log-out" style="width: 18px;"></i>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="navbar">
+                <div>
+                    <h2>Candidate Database</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.875rem;">AI-powered resume analysis and recruitment.</p>
+                </div>
+                <div style="display: flex; gap: 16px; align-items: center;">
+                    <button id="openUploadModal" class="btn btn-primary">
+                        <i data-lucide="upload" style="width: 18px; margin-right: 8px;"></i>
+                        Upload Resume
+                    </button>
+                    <div class="card" style="padding: 8px 16px; display: flex; align-items: center; gap: 8px; margin-bottom: 0;">
+                        <i data-lucide="search" style="width: 16px; color: var(--text-secondary);"></i>
+                        <input type="text" id="candSearch" placeholder="Search candidates..." style="background: transparent; border: none; padding: 4px; font-size: 0.875rem; width: 15rem;">
+                    </div>
+                </div>
+            </header>
+
+            <div class="grid grid-2">
+                <!-- Candidate Ranking -->
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3 style="display: flex; align-items: center; gap: 10px;">
+                            <i data-lucide="award" style="width: 20px; color: var(--accent);"></i>
+                            Top Candidate Ranking
+                        </h3>
+                    </div>
+                    <div class="candidate-list" id="topRankList">
+                        <!-- Top candidates will be injected here -->
+                        <div style="text-align: center; padding: 20px; color: var(--text-secondary);">Loading rankings...</div>
+                    </div>
+                </div>
+
+                <!-- Recent Applications -->
+                <div class="card">
+                    <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="clock" style="width: 20px; color: var(--text-secondary);"></i>
+                        Recent Applications
+                    </h3>
+                    <div class="candidate-list" id="recentAppList">
+                        <!-- Other candidates will be injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Modal -->
+            <div id="uploadModal" class="modal">
+                <div class="modal-content">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                        <h3>Register Candidate</h3>
+                        <button class="btn-secondary" id="closeModal" style="padding: 4px; border: none; background: transparent;">
+                            <i data-lucide="x" style="width: 20px;"></i>
+                        </button>
+                    </div>
+                    <form id="uploadForm">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="candName" placeholder="e.g. John Doe" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Target Role</label>
+                            <select id="candRole">
+                                <option value="Frontend Developer">Frontend Developer</option>
+                                <option value="Backend Developer">Backend Developer</option>
+                                <option value="UI/UX Designer">UI/UX Designer</option>
+                                <option value="Product Manager">Product Manager</option>
+                                <option value="QA Engineer">QA Engineer</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Resume (PDF)</label>
+                            <input type="file" id="resumeFile" accept=".pdf" required>
+                            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 5px;">AI will analyze and score this resume.</p>
+                        </div>
+                        <button type="submit" id="submitBtn" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                            Analyze & Save
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/sidebar.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            
+            const uploadModal = document.getElementById('uploadModal');
+            const openModalBtn = document.getElementById('openUploadModal');
+            const closeModalBtn = document.getElementById('closeModal');
+            const uploadForm = document.getElementById('uploadForm');
+            const topRankList = document.getElementById('topRankList');
+            const recentAppList = document.getElementById('recentAppList');
+
+            // Modal Toggles
+            openModalBtn.addEventListener('click', () => uploadModal.style.display = 'flex');
+            closeModalBtn.addEventListener('click', () => uploadModal.style.display = 'none');
+            window.onclick = (e) => { if(e.target == uploadModal) uploadModal.style.display = 'none'; }
+
+            const fetchCandidates = async () => {
+                const candidates = await apiCall('/candidates');
+                if (candidates) {
+                    renderCandidates(candidates);
+                }
+            };
+
+            function renderCandidates(candidates) {
+                // Sort by score desc
+                const sorted = [...candidates].sort((a, b) => b.score - a.score);
+                const top3 = sorted.slice(0, 3);
+                const others = sorted.slice(3);
+
+                topRankList.innerHTML = top3.map(c => `
+                    <div class="candidate-item" style="border-left: 4px solid ${getScoreColor(c.score)};">
+                        <div class="candidate-info">
+                            <div class="profile-img" style="background: ${getScoreColor(c.score)}20; color: ${getScoreColor(c.score)}; width: 36px; height: 36px;">
+                                ${c.name[0]}
+                            </div>
+                            <div>
+                                <div style="font-weight: 600; font-size: 0.9rem;">${c.name}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-secondary);">${c.role}</div>
+                            </div>
+                        </div>
+                        <div style="text-align: right; display: flex; align-items: center; gap: 15px;">
+                            <div>
+                                <div style="font-weight: 700; color: ${getScoreColor(c.score)};">${c.score}% Match</div>
+                                <span class="status-badge ${c.status === 'hired' ? 'status-completed' : 'status-inprogress'}" style="font-size: 0.65rem;">${c.status.toUpperCase()}</span>
+                            </div>
+                            ${c.status !== 'hired' ? `
+                                <button onclick="hireCandidate(${c.id})" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.75rem;">Hire</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `).join('') || '<p style="text-align:center; padding:20px; color:var(--text-secondary);">No ranked candidates yet.</p>';
+
+                recentAppList.innerHTML = others.map(c => `
+                    <div class="candidate-item">
+                        <div class="candidate-info">
+                            <div class="profile-img" style="background: var(--bg-hover); color: var(--text-secondary); width: 32px; height: 32px; font-size: 0.75rem;">
+                                ${c.name[0]}
+                            </div>
+                            <div>
+                                <div style="font-weight: 500; font-size: 0.875rem;">${c.name}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-secondary);">Applied for ${c.role}</div>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                             <div style="font-weight: 600; color: var(--text-secondary); font-size: 0.75rem;">${c.score}%</div>
+                             <span class="status-badge status-pending" style="font-size: 0.6rem;">${c.status}</span>
+                        </div>
+                    </div>
+                `).join('') || '<p style="text-align:center; padding:20px; color:var(--text-secondary);">No other applications.</p>';
+
+                lucide.createIcons();
+            }
+
+            function getScoreColor(score) {
+                if (score >= 90) return '#81C995'; // Green
+                if (score >= 75) return '#8AB4F8'; // Blue
+                if (score >= 60) return '#FBBC05'; // Yellow
+                return '#F28B82'; // Red
+            }
+
+            window.hireCandidate = async (id) => {
+                const res = await apiCall(`/candidates/${id}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ status: 'hired' })
+                });
+                if (res) {
+                    alert('Candidate hired successfully!');
+                    fetchCandidates();
+                }
+            };
+
+            uploadForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData();
+                const fileInput = document.getElementById('resumeFile');
+                const submitBtn = document.getElementById('submitBtn');
+
+                formData.append('resume', fileInput.files[0]);
+                formData.append('name', document.getElementById('candName').value);
+                formData.append('role', document.getElementById('candRole').value);
+
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i data-lucide="loader-2" class="spin" style="width: 18px; margin-right: 8px;"></i> Analyzing...';
+                lucide.createIcons();
+
+                const token = localStorage.getItem('jwt_token');
+                try {
+                    const response = await fetch('/candidates/upload', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` },
+                        body: formData
+                    });
+                    const result = await response.json();
+                    if (response.ok) {
+                        alert(`Analysis Complete! Match Score: ${result.candidate.score}%\n${result.candidate.explanation}`);
+                        uploadModal.style.display = 'none';
+                        uploadForm.reset();
+                        fetchCandidates();
+                    } else {
+                        alert('Error: ' + result.message);
+                    }
+                } catch (err) {
+                    alert('Upload failed: ' + err.message);
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Analyze & Save';
+                    lucide.createIcons();
+                }
+            });
+
+            fetchCandidates();
+        });
+    </script>
+        </main>
+    </div>
+
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/sidebar.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

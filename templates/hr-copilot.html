@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI HR Copilot - Nova HR</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i data-lucide="shield-check"></i>
+                <span>Nova HR</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <li class="nav-item">
+                    <a href="hr-dashboard.html" class="nav-link">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-jobs.html" class="nav-link">
+                        <i data-lucide="briefcase"></i>
+                        <span>Jobs</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-tasks.html" class="nav-link">
+                        <i data-lucide="check-square"></i>
+                        <span>Tasks</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-candidates.html" class="nav-link">
+                        <i data-lucide="users"></i>
+                        <span>Candidates</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-copilot.html" class="nav-link active">
+                        <i data-lucide="sparkles"></i>
+                        <span>AI HR Copilot</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-analytics.html" class="nav-link">
+                        <i data-lucide="bar-chart-3"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="feedback.html" class="nav-link">
+                        <i data-lucide="message-square"></i>
+                        <span>Feedback</span>
+                    </a>
+                </li>
+            </nav>
+
+            <div class="profile-section">
+                <div class="profile-img" id="userInitial">H</div>
+                <div class="profile-info">
+                    <div style="font-weight: 600; font-size: 0.875rem;" id="userEmail">hr@nova.com</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);" id="userRole">HR MANAGER</div>
+                </div>
+                <a href="#" id="logoutBtn" style="margin-left: auto; color: var(--text-secondary);">
+                    <i data-lucide="log-out" style="width: 18px;"></i>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="navbar">
+                <div>
+                    <h2>AI HR Copilot</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.875rem;">Your intelligent decision-making partner.</p>
+                </div>
+                <div class="status-badge status-completed">
+                    <i data-lucide="zap" style="width: 14px;"></i>
+                    AI Powered
+                </div>
+            </header>
+
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message message-ai">
+                        Hello! I am your AI HR Copilot. I can help you analyze employee performance, suggest candidates, or track pending tasks. How can I assist you today?
+                    </div>
+                </div>
+
+                <div class="chat-input-area">
+                    <div class="thinking" id="thinkingIndicator">AI is thinking...</div>
+                    <div class="suggestions">
+                        <button class="suggestion-btn" onclick="sendSuggestion('Which tasks are pending?')">Pending Tasks</button>
+                        <button class="suggestion-btn" onclick="sendSuggestion('Top candidates for frontend role')">Top Candidates</button>
+                        <button class="suggestion-btn" onclick="sendSuggestion('Who are our top performing employees?')">Performance Insights</button>
+                    </div>
+                    <form id="chatForm" class="input-wrapper">
+                        <input type="text" id="userInput" class="chat-input" placeholder="Type your HR question here..." required>
+                        <button type="submit" class="btn btn-primary">
+                            <i data-lucide="send" style="width: 18px;"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/sidebar.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script src="/static/js/copilot.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

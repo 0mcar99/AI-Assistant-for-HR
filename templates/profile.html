@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Nova HR</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar placeholder (identical across pages) -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i data-lucide="shield-check"></i>
+                <span>Nova HR</span>
+            </div>
+            <nav class="nav-menu">
+                <li class="nav-item"><a href="dashboard.html" class="nav-link"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a></li>
+                <li class="nav-item"><a href="profile.html" class="nav-link active"><i data-lucide="user"></i><span>Profile</span></a></li>
+                <li class="nav-item"><a href="documents.html" class="nav-link"><i data-lucide="file-text"></i><span>Documents</span></a></li>
+                <li class="nav-item"><a href="performance.html" class="nav-link"><i data-lucide="trending-up"></i><span>Performance</span></a></li>
+                <li class="nav-item"><a href="leave.html" class="nav-link"><i data-lucide="calendar"></i><span>Leave</span></a></li>
+                <li class="nav-item"><a href="feedback.html" class="nav-link"><i data-lucide="message-square"></i><span>Feedback</span></a></li>
+                <li class="nav-item"><a href="chatbot.html" class="nav-link"><i data-lucide="bot"></i><span>AI Assistant</span></a></li>
+            </nav>
+            <div class="profile-section">
+                <div class="profile-img" id="userInitial">E</div>
+                <div class="profile-info">
+                    <div style="font-weight: 600; font-size: 0.875rem;" id="userEmail">employee@nova.com</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);" id="userRole">EMPLOYEE</div>
+                </div>
+                <a href="#" id="logoutBtn" style="margin-left: auto; color: var(--text-secondary);"><i data-lucide="log-out" style="width: 18px;"></i></a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="navbar">
+                <h2>My Profile</h2>
+            </header>
+
+            <div class="card" style="max-width: 800px; margin: 0 auto; padding: 40px;">
+                <!-- TOP -->
+                <div style="text-align: center; margin-bottom: 32px;">
+                    <div class="profile-img" id="largeInitial" style="width: 100px; height: 100px; font-size: 2.5rem; margin: 0 auto 16px;">E</div>
+                    <h2 id="profileName" style="margin-bottom: 4px;">Employee User</h2>
+                    <p id="profileEmail" style="color: var(--text-secondary);">employee@nova.com</p>
+                </div>
+
+                <div style="height: 1px; background: var(--bg-hover); margin-bottom: 32px;"></div>
+
+                <!-- MIDDLE -->
+                <div class="grid grid-2" style="gap: 32px 64px; margin-bottom: 40px;">
+                    <div>
+                        <label style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Role</label>
+                        <div id="dispRole" style="font-weight: 500;">Software Engineer</div>
+                    </div>
+                    <div>
+                        <label style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Department</label>
+                        <div id="dispDept" style="font-weight: 500;">Technology</div>
+                    </div>
+                    <div>
+                        <label style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Location</label>
+                        <div id="dispLoc" style="font-weight: 500;">San Francisco, CA</div>
+                    </div>
+                    <div>
+                        <label style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Joining Date</label>
+                        <div id="dispJoin" style="font-weight: 500;">Jan 15, 2024</div>
+                    </div>
+                    <div>
+                        <label style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Employee ID</label>
+                        <div id="dispEmpID" style="font-weight: 500; font-family: monospace;">EMP-0042</div>
+                    </div>
+                    <div>
+                        <label style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Manager</label>
+                        <div id="dispManager" style="font-weight: 500;">HR Management</div>
+                    </div>
+                    <div>
+                        <label style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Employment Status</label>
+                        <div style="margin-top: 4px;"><span id="statusBadge" class="status-badge status-approved">Active</span></div>
+                    </div>
+                    <div>
+                        <label style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Phone</label>
+                        <div id="dispPhone" style="font-weight: 500;">+1 (555) 000-0000</div>
+                    </div>
+                </div>
+
+                <div style="height: 1px; background: var(--bg-hover); margin-bottom: 32px;"></div>
+
+                <!-- BOTTOM -->
+                <div class="grid grid-3" style="gap: 24px;">
+                    <div style="background: var(--bg-primary); padding: 20px; border-radius: 12px; border: 1px solid var(--bg-hover);">
+                        <div style="color: var(--text-secondary); font-size: 0.75rem; margin-bottom: 8px;">LEAVE SUMMARY</div>
+                        <div style="display: flex; align-items: baseline; gap: 8px;">
+                            <span id="leavesRem" style="font-size: 1.5rem; font-weight: 600;">20</span>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary);">Remaining</span>
+                        </div>
+                    </div>
+                    <div style="background: var(--bg-primary); padding: 20px; border-radius: 12px; border: 1px solid var(--bg-hover);">
+                        <div style="color: var(--text-secondary); font-size: 0.75rem; margin-bottom: 8px;">PERFORMANCE</div>
+                        <div style="display: flex; align-items: baseline; gap: 8px;">
+                            <span style="font-size: 1.5rem; font-weight: 600;">85%</span>
+                            <div style="flex: 1; height: 6px; background: var(--bg-hover); border-radius: 3px;">
+                                <div style="width: 85%; height: 100%; background: var(--accent); border-radius: 3px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="background: var(--bg-primary); padding: 20px; border-radius: 12px; border: 1px solid var(--bg-hover);">
+                        <div style="color: var(--text-secondary); font-size: 0.75rem; margin-bottom: 8px;">SKILLS</div>
+                        <div id="skillContainer" style="display: flex; flex-wrap: wrap; gap: 6px;">
+                            <span class="status-badge" style="background: var(--bg-hover); color: var(--text-primary); border:none;">React</span>
+                            <span class="status-badge" style="background: var(--bg-hover); color: var(--text-primary); border:none;">Python</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="editProfileBtn" class="btn btn-secondary" style="margin-top: 40px; width: 100%;">Edit Profile</button>
+            </div>
+        </main>
+
+        <!-- Edit Modal Overlay (Hidden) -->
+        <div id="editModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+            <div class="card" style="width: 100%; max-width: 500px;">
+                <h3 style="margin-bottom: 24px;">Update Profile</h3>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="editFullname">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="editEmail">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="editPhone">
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="editLocation">
+                </div>
+                <div class="form-group">
+                    <label>Skills (comma separated)</label>
+                    <input type="text" id="editSkills">
+                </div>
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button class="btn btn-secondary" onclick="document.getElementById('editModal').style.display='none'" style="flex: 1;">Cancel</button>
+                    <button id="saveProfileBtn" class="btn btn-primary" style="flex: 1;">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script>
+        lucide.createIcons();
+        const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        if (user.email) {
+            document.getElementById('profileEmail').textContent = user.email;
+            document.getElementById('profileName').textContent = user.email.split('@')[0].toUpperCase();
+        }
+    </script>
+</body>
+</html>

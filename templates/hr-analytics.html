@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Analytics - Nova HR</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i data-lucide="shield-check"></i>
+                <span>Nova HR</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <li class="nav-item">
+                    <a href="hr-dashboard.html" class="nav-link">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-jobs.html" class="nav-link">
+                        <i data-lucide="briefcase"></i>
+                        <span>Jobs</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-tasks.html" class="nav-link">
+                        <i data-lucide="check-square"></i>
+                        <span>Tasks</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-candidates.html" class="nav-link">
+                        <i data-lucide="users"></i>
+                        <span>Candidates</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-copilot.html" class="nav-link">
+                        <i data-lucide="sparkles"></i>
+                        <span>AI HR Copilot</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-analytics.html" class="nav-link active">
+                        <i data-lucide="bar-chart-3"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="feedback.html" class="nav-link">
+                        <i data-lucide="message-square"></i>
+                        <span>Feedback</span>
+                    </a>
+                </li>
+            </nav>
+
+            <div class="profile-section">
+                <div class="profile-img" id="userInitial">H</div>
+                <div class="profile-info">
+                    <div style="font-weight: 600; font-size: 0.875rem;" id="userEmail">hr@nova.com</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);" id="userRole">HR MANAGER</div>
+                </div>
+                <a href="#" id="logoutBtn" style="margin-left: auto; color: var(--text-secondary);">
+                    <i data-lucide="log-out" style="width: 18px;"></i>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="navbar">
+                <div>
+                    <h2>HR Analytics</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.875rem;">Real-time data-driven insights.</p>
+                </div>
+                <div style="display: flex; gap: 16px; align-items: center;">
+                    <div id="aiInsightBadge" class="status-badge status-approved" style="display: none;">
+                        <i data-lucide="sparkles" style="width: 14px; margin-right: 4px;"></i>
+                        <span id="aiInsightText">Loading insights...</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Stats Overview -->
+            <div class="grid grid-3" style="margin-bottom: 24px;">
+                <div class="card" style="padding: 20px;">
+                    <div style="color: var(--text-secondary); font-size: 0.75rem; margin-bottom: 8px;">TOTAL EMPLOYEES</div>
+                    <div id="totalEmpCount" style="font-size: 2rem; font-weight: 700;">-</div>
+                </div>
+                <div class="card" style="padding: 20px;">
+                    <div style="color: var(--text-secondary); font-size: 0.75rem; margin-bottom: 8px;">ACTIVE HIRES</div>
+                    <div id="activeHiresCount" style="font-size: 2rem; font-weight: 700;">-</div>
+                </div>
+                <div class="card" style="padding: 20px;">
+                    <div style="color: var(--text-secondary); font-size: 0.75rem; margin-bottom: 8px;">PENDING TASKS</div>
+                    <div id="pendingTasksCount" style="font-size: 2rem; font-weight: 700;">-</div>
+                </div>
+            </div>
+
+            <div class="grid grid-2">
+                <!-- Employee Growth -->
+                <div class="card">
+                    <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="trending-up" style="width: 20px; color: var(--accent);"></i>
+                        Employee Growth
+                    </h3>
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Hiring Trends -->
+                <div class="card">
+                    <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="users" style="width: 20px; color: var(--accent);"></i>
+                        Hiring Trends
+                    </h3>
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="hiringChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Leave Patterns -->
+                <div class="card" style="grid-column: span 2;">
+                    <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="calendar" style="width: 20px; color: var(--accent);"></i>
+                        Approved Leave Patterns
+                    </h3>
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="leaveChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Insights Panel -->
+            <div id="aiSummaryCard" class="card" style="margin-top: 24px; border-left: 4px solid var(--accent); display: none;">
+                <h3 style="margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                    <i data-lucide="sparkles" style="width: 20px; color: var(--accent);"></i>
+                    AI HR Insights
+                </h3>
+                <div id="aiInsightsList" style="display: flex; flex-direction: column; gap: 10px;">
+                    <!-- Insights will be injected here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/sidebar.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            lucide.createIcons();
+            
+            const fetchAnalytics = async () => {
+                try {
+                    const [stats, analytics] = await Promise.all([
+                        apiCall('/analytics/stats'),
+                        apiCall('/analytics')
+                    ]);
+
+                    if (stats) {
+                        document.getElementById('totalEmpCount').textContent = stats.employees;
+                        document.getElementById('activeHiresCount').textContent = stats.candidates;
+                        document.getElementById('pendingTasksCount').textContent = stats.tasks;
+                    }
+
+                    if (analytics) {
+                        renderGrowthChart(analytics.employee_growth);
+                        renderHiringChart(analytics.hiring_trends);
+                        renderLeaveChart(analytics.leave_patterns);
+                        generateAIInsights(analytics);
+                    }
+                } catch (err) {
+                    console.error('Error fetching analytics:', err);
+                }
+            };
+
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1a1a1b',
+                        titleColor: '#fff',
+                        bodyColor: '#ccc',
+                        borderColor: '#333',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: '#888' } },
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#888' } }
+                }
+            };
+
+            function renderGrowthChart(data) {
+                new Chart(document.getElementById('growthChart'), {
+                    type: 'line',
+                    data: {
+                        labels: data.map(d => d.month),
+                        datasets: [{
+                            label: 'New Employees',
+                            data: data.map(d => d.count),
+                            borderColor: '#8AB4F8',
+                            backgroundColor: 'rgba(138,180,248,0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 3,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#8AB4F8'
+                        }]
+                    },
+                    options: chartOptions
+                });
+            }
+
+            function renderHiringChart(data) {
+                new Chart(document.getElementById('hiringChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Applied', 'Interviewed', 'Offered', 'Hired'],
+                        datasets: [{
+                            data: [data.applied, data.interviewed, data.offered, data.hired],
+                            backgroundColor: ['#888', '#FBBC04', '#8AB4F8', '#81C995'],
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        ...chartOptions,
+                        scales: {
+                            ...chartOptions.scales,
+                            y: { ...chartOptions.scales.y, beginAtZero: true }
+                        }
+                    }
+                });
+            }
+
+            function renderLeaveChart(data) {
+                new Chart(document.getElementById('leaveChart'), {
+                    type: 'bar', // Area chart styled bar or use 'line'
+                    data: {
+                        labels: data.map(d => d.month),
+                        datasets: [{
+                            label: 'Approved Leaves',
+                            data: data.map(d => d.leaves),
+                            backgroundColor: 'rgba(251,188,4,0.3)',
+                            borderColor: '#FBBC04',
+                            borderWidth: 2,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: chartOptions
+                });
+            }
+
+            function generateAIInsights(data) {
+                const insights = [];
+                const growth = data.employee_growth;
+                const hiring = data.hiring_trends;
+                const leaves = data.leave_patterns;
+
+                if (growth.length > 1) {
+                    const last = growth[growth.length - 1].count;
+                    const prev = growth[growth.length - 2].count;
+                    if (last > prev) insights.push(`Employee growth increased by ${Math.round((last-prev)/prev*100)}% this month.`);
+                }
+
+                if (hiring.applied > 0) {
+                    const conv = (hiring.hired / hiring.applied * 100).toFixed(1);
+                    if (conv < 5) insights.push(`Hiring conversion rate is low (${conv}%). Consider reviewing sourcing strategy.`);
+                    else insights.push(`Strong hiring pipeline with ${conv}% conversion rate.`);
+                }
+
+                if (leaves.length > 0) {
+                    const avg = leaves.reduce((a, b) => a + b.leaves, 0) / leaves.length;
+                    if (leaves[leaves.length-1].leaves > avg) insights.push(`Approved leave requests are rising above monthly average.`);
+                }
+
+                if (insights.length > 0) {
+                    document.getElementById('aiInsightBadge').style.display = 'flex';
+                    document.getElementById('aiInsightText').textContent = insights[0];
+                    document.getElementById('aiSummaryCard').style.display = 'block';
+                    document.getElementById('aiInsightsList').innerHTML = insights.map(i => `
+                        <div style="display: flex; gap: 10px; align-items: center; color: var(--text-secondary); font-size: 0.875rem;">
+                            <i data-lucide="check-circle" style="width: 14px; color: var(--accent);"></i>
+                            <span>${i}</span>
+                        </div>
+                    `).join('');
+                    lucide.createIcons();
+                }
+            }
+
+            fetchAnalytics();
+        });
+    </script>
+        </main>
+    </div>
+
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/sidebar.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

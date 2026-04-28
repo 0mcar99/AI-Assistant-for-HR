@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Jobs - Nova HR</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i data-lucide="shield-check"></i>
+                <span>Nova HR</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <li class="nav-item">
+                    <a href="hr-dashboard.html" class="nav-link">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-jobs.html" class="nav-link active">
+                        <i data-lucide="briefcase"></i>
+                        <span>Jobs</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-tasks.html" class="nav-link">
+                        <i data-lucide="check-square"></i>
+                        <span>Tasks</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-candidates.html" class="nav-link">
+                        <i data-lucide="users"></i>
+                        <span>Candidates</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-copilot.html" class="nav-link">
+                        <i data-lucide="sparkles"></i>
+                        <span>AI HR Copilot</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-analytics.html" class="nav-link">
+                        <i data-lucide="bar-chart-3"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="feedback.html" class="nav-link">
+                        <i data-lucide="message-square"></i>
+                        <span>Feedback</span>
+                    </a>
+                </li>
+            </nav>
+
+            <div class="profile-section">
+                <div class="profile-img" id="userInitial">H</div>
+                <div class="profile-info">
+                    <div style="font-weight: 600; font-size: 0.875rem;" id="userEmail">hr@nova.com</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);" id="userRole">HR MANAGER</div>
+                </div>
+                <a href="#" id="logoutBtn" style="margin-left: auto; color: var(--text-secondary);">
+                    <i data-lucide="log-out" style="width: 18px;"></i>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="navbar">
+                <h2>Job Management</h2>
+                <div style="display: flex; gap: 16px; align-items: center;">
+                    <div class="card" style="padding: 8px 16px; display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="search" style="width: 16px; color: var(--text-secondary);"></i>
+                        <input type="text" placeholder="Search jobs..." style="background: transparent; border: none; padding: 4px; font-size: 0.875rem;">
+                    </div>
+                </div>
+            </header>
+
+            <div class="grid grid-2">
+                <!-- Job Creation -->
+                <div class="card">
+                    <h3 style="margin-bottom: 20px;">Create New Job Position</h3>
+                    <form id="jobForm">
+                        <div class="form-group">
+                            <label for="jobTitle">Job Title</label>
+                            <input type="text" id="jobTitle" placeholder="e.g. Senior Frontend Developer" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="skills">Skills (comma separated)</label>
+                            <input type="text" id="skills" placeholder="React, Node.js, CSS" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="experience">Experience Required</label>
+                            <select id="experience">
+                                <option value="entry">Entry Level (0-2 years)</option>
+                                <option value="mid">Mid Level (3-5 years)</option>
+                                <option value="senior">Senior (5+ years)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Create Job</button>
+                    </form>
+                </div>
+
+                <!-- Active Jobs List -->
+                <div class="card">
+                    <h3 style="margin-bottom: 20px;">Active Postings</h3>
+                    <div class="candidate-list">
+                        <div class="candidate-item">
+                            <div class="candidate-info">
+                                <i data-lucide="briefcase" style="color: var(--accent);"></i>
+                                <div>
+                                    <div style="font-weight: 500; font-size: 0.875rem;">Frontend Developer</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-secondary);">Posted 2 days ago</div>
+                                </div>
+                            </div>
+                            <span class="status-badge status-approved">Active</span>
+                        </div>
+                        <div class="candidate-item">
+                            <div class="candidate-info">
+                                <i data-lucide="briefcase" style="color: var(--accent);"></i>
+                                <div>
+                                    <div style="font-weight: 500; font-size: 0.875rem;">Backend Architect</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-secondary);">Posted 5 days ago</div>
+                                </div>
+                            </div>
+                            <span class="status-badge status-approved">Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/sidebar.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
