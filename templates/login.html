@@ -7,8 +7,47 @@
     <link rel="stylesheet" href="/static/css/style.css">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Liquid Glass Background */
+        html, body { background: transparent !important; background-color: transparent !important; }
+        body { overflow-x: hidden; }
+        .liquid-bg {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 0; overflow: hidden; background: #0A0A0A;
+        }
+        .blob {
+            position: absolute; border-radius: 50%; filter: blur(60px);
+            animation: moveBlob 20s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .blob-1 { width: 700px; height: 700px; background: rgba(107, 33, 168, 0.8); top: -200px; left: -200px; animation-delay: 0s; }
+        .blob-2 { width: 800px; height: 800px; background: rgba(26, 54, 93, 0.8); bottom: -300px; right: -200px; animation-delay: -7s; }
+        .blob-3 { width: 500px; height: 500px; background: rgba(76, 29, 149, 0.6); top: 30%; left: 40%; animation-delay: -14s; }
+        @keyframes moveBlob {
+            0%   { transform: translate(0, 0) scale(1); }
+            50%  { transform: translate(120px, 80px) scale(1.15); }
+            100% { transform: translate(-80px, 120px) scale(0.9); }
+        }
+        /* Make auth card glassy */
+        .auth-wrapper {
+            position: relative; z-index: 2;
+            background: transparent !important;
+            background-color: transparent !important;
+        }
+        .card.auth-card, .auth-card {
+            background: rgba(15, 15, 20, 0.65) !important;
+            backdrop-filter: blur(28px) !important;
+            -webkit-backdrop-filter: blur(28px) !important;
+            border: 1px solid rgba(255,255,255,0.1) !important;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5) !important;
+        }
+    </style>
 </head>
 <body>
+    <div class="liquid-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
     <div class="auth-wrapper">
         <div class="card auth-card">
             <div class="auth-header">

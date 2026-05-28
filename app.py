@@ -6,23 +6,24 @@ from flask_jwt_extended import JWTManager, create_access_token, jwt_required, ge
 from flask_cors import CORS
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
-import google.generativeai as genai
+from google import genai
 from dotenv import load_dotenv
-import fitz  # PyMuPDF
+from pypdf import PdfReader
 
 # Load environment variables from .env file
-load_dotenv()
+load_dotenv(override=True)
 
 app = Flask(__name__, static_folder='static', template_folder='templates')
 CORS(app)
 
 # Securely Load Gemini API Key
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+ai_client = None
 if not GEMINI_API_KEY:
     print("WARNING: GEMINI_API_KEY not found in .env file. AI features will be disabled.")
 else:
     print("GEMINI_API_KEY loaded successfully.")
-    genai.configure(api_key=GEMINI_API_KEY)
+    ai_client = genai.Client(api_key=GEMINI_API_KEY)
 
 # Configuration
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///hr_system.db'
@@ -49,6 +50,11 @@ class User(db.Model):
     location = db.Column(db.String(100), default='San Francisco, CA')
     joining_date = db.Column(db.String(50), default=lambda: datetime.now(timezone.utc).strftime('%b %d, %Y'))
     leave_balance = db.Column(db.Integer, default=20)
+    
+    # Onboarding Verification
+    offer_letter_path = db.Column(db.String(255), nullable=True)
+    verification_status = db.Column(db.String(20), default='missing') # missing, pending, approved, rejected
+    
     # New HR Fields
     employee_id = db.Column(db.String(20), unique=True)
     phone = db.Column(db.String(20))
@@ -216,13 +222,17 @@ def signup():
         if User.query.filter_by(email=data['email']).first():
             return jsonify({"message": "User already exists"}), 400
         
+        role = data.get('role', 'employee')
+        is_hr = role == 'hr'
+        
         hashed_pw = generate_password_hash(data['password'])
         new_user = User(
             email=data['email'], 
             password=hashed_pw, 
-            role=data.get('role', 'employee'),
+            role=role,
             fullname=data.get('fullname', data['email'].split('@')[0]),
-            is_verified=True
+            is_verified=is_hr,
+            verification_status='approved' if is_hr else 'missing'
         )
         db.session.add(new_user)
         db.session.commit()
@@ -230,7 +240,8 @@ def signup():
         token = create_access_token(identity=str(new_user.id))
         return jsonify({"token": token, "user": {
             "email": new_user.email, "role": new_user.role, "id": new_user.id, 
-            "fullname": new_user.fullname, "dept": new_user.department
+            "fullname": new_user.fullname, "dept": new_user.department,
+            "verification_status": new_user.verification_status, "is_verified": new_user.is_verified
         }}), 201
     except Exception as e:
         return jsonify({"message": str(e)}), 500
@@ -251,7 +262,9 @@ def login():
                 "email": user.email, "role": user.role, "id": user.id, 
                 "fullname": user.fullname, "dept": user.department,
                 "leave_balance": user.leave_balance, "joining_date": user.joining_date,
-                "location": user.location
+                "location": user.location,
+                "verification_status": user.verification_status,
+                "is_verified": user.is_verified
             }
         }), 200
     except Exception as e:
@@ -452,6 +465,85 @@ def get_users():
     users = User.query.filter_by(role='employee').all()
     return jsonify([{"id": u.id, "email": u.email} for u in users]), 200
 
+# --- Offer Letter & Verification APIs ---
+@app.route('/my-document-status', methods=['GET'])
+@jwt_required()
+def my_document_status():
+    user_id = get_jwt_identity()
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({"message": "User not found"}), 404
+    return jsonify({
+        "status": user.verification_status,
+        "is_verified": user.is_verified
+    }), 200
+
+@app.route('/upload-document', methods=['POST'])
+@jwt_required()
+def upload_document():
+    user_id = get_jwt_identity()
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({"message": "User not found"}), 404
+        
+    if 'file' not in request.files:
+        return jsonify({"message": "No file part"}), 400
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({"message": "No selected file"}), 400
+        
+    if file:
+        filename = secure_filename(file.filename)
+        upload_path = os.path.join('static', 'uploads', f"user_{user_id}_{filename}")
+        file.save(upload_path)
+        
+        user.offer_letter_path = upload_path
+        user.verification_status = 'pending'
+        db.session.commit()
+        return jsonify({"message": "Document uploaded successfully"}), 200
+
+@app.route('/hr/notifications', methods=['GET'])
+@jwt_required()
+def get_hr_notifications():
+    user_id = get_jwt_identity()
+    user = User.query.get(user_id)
+    if not user or user.role != 'hr':
+        return jsonify({"message": "Unauthorized"}), 403
+        
+    pending_users = User.query.filter_by(verification_status='pending').all()
+    return jsonify([{
+        "id": u.id,
+        "email": u.email,
+        "fullname": u.fullname,
+        "document_path": u.offer_letter_path
+    } for u in pending_users]), 200
+
+@app.route('/hr/approve-document', methods=['POST'])
+@jwt_required()
+def approve_document():
+    user_id = get_jwt_identity()
+    hr_user = User.query.get(user_id)
+    if not hr_user or hr_user.role != 'hr':
+        return jsonify({"message": "Unauthorized"}), 403
+        
+    data = request.json
+    target_user_id = data.get('user_id')
+    action = data.get('action') # 'approve' or 'reject'
+    
+    target_user = User.query.get(target_user_id)
+    if not target_user:
+        return jsonify({"message": "Target user not found"}), 404
+        
+    if action == 'approve':
+        target_user.verification_status = 'approved'
+        target_user.is_verified = True
+    elif action == 'reject':
+        target_user.verification_status = 'rejected'
+        target_user.is_verified = False
+        
+    db.session.commit()
+    return jsonify({"message": f"User {action}d successfully"}), 200
+
 # Job APIs
 @app.route('/jobs', methods=['POST'])
 @jwt_required()
@@ -510,10 +602,9 @@ def upload_resume():
     # Extract text from PDF
     text = ""
     try:
-        doc = fitz.open(filepath)
-        for page in doc:
-            text += page.get_text()
-        doc.close()
+        reader = PdfReader(filepath)
+        for page in reader.pages:
+            text += page.extract_text() or ""
     except Exception as e:
         return jsonify({"message": f"Error parsing PDF: {str(e)}"}), 500
     
@@ -534,8 +625,10 @@ def upload_resume():
     """
     
     try:
-        model = genai.GenerativeModel('gemini-3-flash-preview')
-        response = model.generate_content(prompt)
+        response = ai_client.models.generate_content(
+            model='gemini-2.5-flash',
+            contents=prompt
+        )
         
         # Clean response text
         import json
@@ -668,8 +761,10 @@ def chatbot():
     # Simple rule-based/Gemini fallthrough for employee FAQ
     prompt = f"User is an employee at Nova HR. Query: {message}. Give a helpful HR response about policies or general office info."
     try:
-        model = genai.GenerativeModel('gemini-3-flash-preview')
-        response = model.generate_content(prompt)
+        response = ai_client.models.generate_content(
+            model='gemini-2.5-flash',
+            contents=prompt
+        )
         return jsonify({"response": response.text}), 200
     except Exception as e:
         print(f"Chatbot Error: {str(e)}")
@@ -678,6 +773,10 @@ def chatbot():
 # Serve Frontend
 @app.route('/')
 def index():
+    return send_from_directory('templates', 'landing.html')
+
+@app.route('/login')
+def login_page():
     return send_from_directory('templates', 'login.html')
 
 # Serve Static Files (Explicitly for safety)
@@ -743,14 +842,47 @@ def hr_copilot():
     2. Provide clear, short insights.
     3. Suggest actionable next steps if possible.
     4. Maintain a professional yet helpful tone.
+    5. IMPORTANT: If the user explicitly asks you to create or assign a task, output ONLY a JSON block in the following exact format and NOTHING else:
+       ```json
+       {{"action": "create_task", "title": "Task Title", "description": "Task details", "assignee_email": "employee@nova.com", "due_date": "YYYY-MM-DD"}}
+       ```
     """
     
     try:
-        model = genai.GenerativeModel('gemini-3-flash-preview')
-        response = model.generate_content(prompt)
-        return jsonify({"response": response.text}), 200
+        response = ai_client.models.generate_content(
+            model='gemini-2.5-flash',
+            contents=prompt
+        )
+        text_resp = response.text
+        
+        # Check if AI triggered task creation
+        if '"action": "create_task"' in text_resp:
+            import re, json
+            json_match = re.search(r'```json(.*?)```', text_resp, re.DOTALL)
+            if json_match:
+                try:
+                    task_data = json.loads(json_match.group(1).strip())
+                    assignee = User.query.filter_by(email=task_data.get('assignee_email')).first()
+                    if assignee:
+                        new_task = Task(
+                            title=task_data.get('title'),
+                            description=task_data.get('description'),
+                            assigned_to=assignee.id,
+                            assigned_by=user_id,
+                            due_date=task_data.get('due_date')
+                        )
+                        db.session.add(new_task)
+                        db.session.commit()
+                        return jsonify({"response": f"✅ I have successfully created the task **'{task_data.get('title')}'** and assigned it to **{assignee.email}**."}), 200
+                    else:
+                        return jsonify({"response": f"⚠️ I couldn't create the task because I could not find an employee with the email **{task_data.get('assignee_email')}**."}), 200
+                except json.JSONDecodeError:
+                    pass
+
+        return jsonify({"response": text_resp}), 200
     except Exception as e:
-        return jsonify({"response": f"Error interacting with AI: {str(e)}"}), 500
+        print(f"Copilot Error: {str(e)}")
+        return jsonify({"message": f"AI Error: {str(e)}"}), 500
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)

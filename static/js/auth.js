@@ -83,7 +83,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (user.role === 'hr') {
             window.location.href = 'hr-dashboard.html';
         } else {
-            window.location.href = 'dashboard.html';
+            if (user.verification_status !== 'approved') {
+                window.location.href = 'upload-offer.html';
+            } else {
+                window.location.href = 'dashboard.html';
+            }
         }
     }
 

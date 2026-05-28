@@ -16,6 +16,10 @@
                 <span>Nova HR</span>
             </div>
             
+            
+            <button class="toggle-btn" id="sidebarToggle">
+                <i data-lucide="chevron-left"></i>
+            </button>
             <nav class="nav-menu">
                 <li class="nav-item">
                     <a href="hr-dashboard.html" class="nav-link active">
@@ -41,7 +45,13 @@
                         <span>Candidates</span>
                     </a>
                 </li>
-                <li class="nav-item">
+                                <li class="nav-item">
+                    <a href="hr-attendance.html" class="nav-link">
+                        <i data-lucide="calendar"></i>
+                        <span>Attendance</span>
+                    </a>
+                </li>
+<li class="nav-item">
                     <a href="hr-copilot.html" class="nav-link">
                         <i data-lucide="sparkles"></i>
                         <span>AI HR Copilot</span>
@@ -80,9 +90,19 @@
                 <div style="display: flex; gap: 16px; align-items: center;">
                     <div class="card" style="padding: 8px 16px; display: flex; align-items: center; gap: 8px;">
                         <i data-lucide="search" style="width: 16px; color: var(--text-secondary);"></i>
-                        <input type="text" placeholder="Search..." style="background: transparent; border: none; padding: 4px; font-size: 0.875rem;">
+                        <input type="text" id="globalSearch" placeholder="Search..." style="background: transparent; border: none; padding: 4px; font-size: 0.875rem;">
                     </div>
-                    <i data-lucide="bell" style="cursor: pointer; color: var(--text-secondary);"></i>
+                    <div style="position: relative;">
+                        <i data-lucide="bell" id="notifBell" style="cursor: pointer; color: var(--text-secondary);"></i>
+                        <span id="notifBadge" style="display: none; position: absolute; top: -5px; right: -5px; background: red; color: white; border-radius: 50%; font-size: 0.6rem; padding: 2px 5px;">0</span>
+                        
+                        <div id="notifDropdown" class="card" style="display: none; position: absolute; right: 0; top: 30px; width: 300px; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+                            <h4 style="margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">Pending Approvals</h4>
+                            <div id="notifList" style="max-height: 250px; overflow-y: auto;">
+                                <div style="text-align: center; color: var(--text-secondary); font-size: 0.875rem;">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </header>
 
@@ -137,7 +157,169 @@
     <script src="/static/js/sidebar.js"></script>
     <script src="/static/js/dashboard.js"></script>
     <script>
-        lucide.createIcons();
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            
+            const notifBell = document.getElementById('notifBell');
+            const notifDropdown = document.getElementById('notifDropdown');
+            const notifList = document.getElementById('notifList');
+            const notifBadge = document.getElementById('notifBadge');
+            // Toggle dropdown
+            notifBell.parentElement.addEventListener('click', (e) => {
+                e.stopPropagation();
+                notifDropdown.style.display = notifDropdown.style.display === 'none' ? 'block' : 'none';
+                if (notifDropdown.style.display === 'block') {
+                    fetchNotifications();
+                }
+            });
+
+            // Close if clicking outside
+            document.addEventListener('click', (e) => {
+                if (!notifDropdown.contains(e.target)) {
+                    notifDropdown.style.display = 'none';
+                }
+            });
+
+            async function fetchNotifications() {
+                try {
+                    notifList.innerHTML = '<div style="text-align: center; color: var(--text-secondary); font-size: 0.875rem;">Loading...</div>';
+                    
+                    const [resUsers, resLeaves] = await Promise.all([
+                        fetch('http://localhost:5000/hr/notifications', { headers: { 'Authorization': `Bearer ${localStorage.getItem('jwt_token')}` } }),
+                        fetch('http://localhost:5000/leaves', { headers: { 'Authorization': `Bearer ${localStorage.getItem('jwt_token')}` } })
+                    ]);
+                    
+                    let users = [];
+                    let leaves = [];
+                    if (resUsers.ok) users = await resUsers.json();
+                    if (resLeaves.ok) {
+                        const allLeaves = await resLeaves.json();
+                        leaves = allLeaves.filter(l => l.status === 'pending');
+                    }
+                    
+                    const totalCount = users.length + leaves.length;
+                    updateBadge(totalCount);
+                    
+                    if (totalCount === 0) {
+                        notifList.innerHTML = '<div style="text-align: center; color: var(--text-secondary); font-size: 0.875rem;">No pending approvals</div>';
+                        return;
+                    }
+
+                    let html = '';
+                    
+                    // Offer Letters
+                    html += users.map(u => `
+                        <div style="border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px; text-align: left;">
+                            <div style="font-weight: 500; font-size: 0.875rem;">${u.email}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 8px;">Uploaded Offer Letter for Approval</div>
+                            <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                                <a href="/${u.document_path}" target="_blank" class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.75rem; display: flex; align-items: center; gap: 4px; text-decoration: none;">
+                                    <i data-lucide="external-link" style="width: 12px;"></i> View Document
+                                </a>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <button class="btn btn-primary" style="padding: 4px 8px; font-size: 0.75rem;" onclick="handleApprove(${u.id}, 'approve')">Approve</button>
+                                <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;" onclick="handleApprove(${u.id}, 'reject')">Reject</button>
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    // Leave Requests
+                    html += leaves.map(l => `
+                        <div style="border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px; text-align: left;">
+                            <div style="font-weight: 500; font-size: 0.875rem;">${l.email}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 8px;">Leave Request: ${l.type} (${l.start} to ${l.end})</div>
+                            <div style="display: flex; gap: 8px;">
+                                <button class="btn btn-primary" style="padding: 4px 8px; font-size: 0.75rem;" onclick="handleLeaveApprove(${l.id}, 'approved')">Approve</button>
+                                <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;" onclick="handleLeaveApprove(${l.id}, 'rejected')">Reject</button>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    notifList.innerHTML = html;
+                    lucide.createIcons();
+                } catch (err) {
+                    notifList.innerHTML = '<div style="color: red; font-size: 0.875rem;">Failed to load.</div>';
+                }
+            }
+
+            // Initial badge load
+            async function loadInitialBadge() {
+                try {
+                    const [resUsers, resLeaves] = await Promise.all([
+                        fetch('http://localhost:5000/hr/notifications', { headers: { 'Authorization': `Bearer ${localStorage.getItem('jwt_token')}` } }),
+                        fetch('http://localhost:5000/leaves', { headers: { 'Authorization': `Bearer ${localStorage.getItem('jwt_token')}` } })
+                    ]);
+                    
+                    let count = 0;
+                    if (resUsers.ok) {
+                        const users = await resUsers.json();
+                        count += users.length;
+                    }
+                    if (resLeaves.ok) {
+                        const leaves = await resLeaves.json();
+                        count += leaves.filter(l => l.status === 'pending').length;
+                    }
+                    updateBadge(count);
+                } catch (e) {}
+            }
+            
+            function updateBadge(count) {
+                if (count > 0) {
+                    notifBadge.style.display = 'block';
+                    notifBadge.textContent = count;
+                } else {
+                    notifBadge.style.display = 'none';
+                }
+            }
+            
+            loadInitialBadge();
+
+            window.handleApprove = async (userId, action) => {
+                if (!confirm(`Are you sure you want to ${action} this employee?`)) return;
+                try {
+                    const res = await fetch('http://localhost:5000/hr/approve-document', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('jwt_token')}`
+                        },
+                        body: JSON.stringify({ user_id: userId, action: action })
+                    });
+                    if (res.ok) {
+                        alert(`Employee ${action}d successfully`);
+                        fetchNotifications(); // Refresh list
+                    } else {
+                        alert('Error processing request');
+                    }
+                } catch (err) {
+                    alert('Network error');
+                }
+            };
+
+            window.handleLeaveApprove = async (leaveId, action) => {
+                if (!confirm(`Are you sure you want to ${action === 'approved' ? 'approve' : 'reject'} this leave request?`)) return;
+                try {
+                    const res = await fetch(`http://localhost:5000/leaves/${leaveId}`, {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('jwt_token')}`
+                        },
+                        body: JSON.stringify({ status: action })
+                    });
+                    if (res.ok) {
+                        alert(`Leave request ${action}`);
+                        fetchNotifications(); // Refresh list
+                    } else {
+                        alert('Error processing request');
+                    }
+                } catch (err) {
+                    alert('Network error');
+                }
+            };
+        });
     </script>
 </body>
 </html>
+

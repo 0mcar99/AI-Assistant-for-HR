@@ -16,6 +16,10 @@
                 <span>Nova HR</span>
             </div>
             
+            
+            <button class="toggle-btn" id="sidebarToggle">
+                <i data-lucide="chevron-left"></i>
+            </button>
             <nav class="nav-menu">
                 <li class="nav-item">
                     <a href="hr-dashboard.html" class="nav-link">
@@ -41,7 +45,13 @@
                         <span>Candidates</span>
                     </a>
                 </li>
-                <li class="nav-item">
+                                <li class="nav-item">
+                    <a href="hr-attendance.html" class="nav-link">
+                        <i data-lucide="calendar"></i>
+                        <span>Attendance</span>
+                    </a>
+                </li>
+<li class="nav-item">
                     <a href="hr-copilot.html" class="nav-link">
                         <i data-lucide="sparkles"></i>
                         <span>AI HR Copilot</span>
@@ -87,7 +97,7 @@
                     </button>
                     <div class="card" style="padding: 8px 16px; display: flex; align-items: center; gap: 8px; margin-bottom: 0;">
                         <i data-lucide="search" style="width: 16px; color: var(--text-secondary);"></i>
-                        <input type="text" id="candSearch" placeholder="Search candidates..." style="background: transparent; border: none; padding: 4px; font-size: 0.875rem; width: 15rem;">
+                        <input type="text" id="globalSearch" placeholder="Search candidates..." style="background: transparent; border: none; padding: 4px; font-size: 0.875rem; width: 15rem;">
                     </div>
                 </div>
             </header>
@@ -183,6 +193,25 @@
                 }
             };
 
+            function getActionHTML(c) {
+                if (c.status === 'hired') return '';
+                let nextStatus = 'hired';
+                let btnText = 'Hire';
+                
+                if (c.status === 'applied') {
+                    nextStatus = 'interviewed';
+                    btnText = 'Interview';
+                } else if (c.status === 'interviewed') {
+                    nextStatus = 'offered';
+                    btnText = 'Offer';
+                } else if (c.status === 'offered') {
+                    nextStatus = 'hired';
+                    btnText = 'Accept Offer';
+                }
+                
+                return `<button onclick="updateCandidateStatus(${c.id}, '${nextStatus}')" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.75rem; min-width: 90px;">${btnText}</button>`;
+            }
+
             function renderCandidates(candidates) {
                 // Sort by score desc
                 const sorted = [...candidates].sort((a, b) => b.score - a.score);
@@ -205,9 +234,7 @@
                                 <div style="font-weight: 700; color: ${getScoreColor(c.score)};">${c.score}% Match</div>
                                 <span class="status-badge ${c.status === 'hired' ? 'status-completed' : 'status-inprogress'}" style="font-size: 0.65rem;">${c.status.toUpperCase()}</span>
                             </div>
-                            ${c.status !== 'hired' ? `
-                                <button onclick="hireCandidate(${c.id})" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.75rem;">Hire</button>
-                            ` : ''}
+                            ${getActionHTML(c)}
                         </div>
                     </div>
                 `).join('') || '<p style="text-align:center; padding:20px; color:var(--text-secondary);">No ranked candidates yet.</p>';
@@ -223,9 +250,12 @@
                                 <div style="font-size: 0.75rem; color: var(--text-secondary);">Applied for ${c.role}</div>
                             </div>
                         </div>
-                        <div style="text-align: right;">
-                             <div style="font-weight: 600; color: var(--text-secondary); font-size: 0.75rem;">${c.score}%</div>
-                             <span class="status-badge status-pending" style="font-size: 0.6rem;">${c.status}</span>
+                        <div style="text-align: right; display: flex; align-items: center; gap: 15px; justify-content: flex-end;">
+                             <div>
+                                 <div style="font-weight: 600; color: var(--text-secondary); font-size: 0.75rem;">${c.score}% Match</div>
+                                 <span class="status-badge ${c.status === 'hired' ? 'status-completed' : 'status-pending'}" style="font-size: 0.6rem;">${c.status.toUpperCase()}</span>
+                             </div>
+                             ${getActionHTML(c)}
                         </div>
                     </div>
                 `).join('') || '<p style="text-align:center; padding:20px; color:var(--text-secondary);">No other applications.</p>';
@@ -240,13 +270,12 @@
                 return '#F28B82'; // Red
             }
 
-            window.hireCandidate = async (id) => {
+            window.updateCandidateStatus = async (id, newStatus) => {
                 const res = await apiCall(`/candidates/${id}`, {
                     method: 'PATCH',
-                    body: JSON.stringify({ status: 'hired' })
+                    body: JSON.stringify({ status: newStatus })
                 });
                 if (res) {
-                    alert('Candidate hired successfully!');
                     fetchCandidates();
                 }
             };
@@ -304,3 +333,4 @@
     </script>
 </body>
 </html>
+

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance & Leaves - Nova HR</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .leave-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        .leave-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+        .leave-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        .leave-reason {
+            background: var(--bg-secondary);
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i data-lucide="shield-check"></i>
+                <span>Nova HR</span>
+            </div>
+            
+            <button class="toggle-btn" id="sidebarToggle">
+                <i data-lucide="chevron-left"></i>
+            </button>
+            <nav class="nav-menu">
+                <li class="nav-item"><a href="hr-dashboard.html" class="nav-link"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a></li>
+                <li class="nav-item"><a href="hr-jobs.html" class="nav-link"><i data-lucide="briefcase"></i><span>Jobs</span></a></li>
+                <li class="nav-item"><a href="hr-tasks.html" class="nav-link"><i data-lucide="check-square"></i><span>Tasks</span></a></li>
+                <li class="nav-item"><a href="hr-candidates.html" class="nav-link"><i data-lucide="users"></i><span>Candidates</span></a></li>
+                <li class="nav-item"><a href="hr-attendance.html" class="nav-link active"><i data-lucide="calendar"></i><span>Attendance</span></a></li>
+                <li class="nav-item"><a href="hr-copilot.html" class="nav-link"><i data-lucide="sparkles"></i><span>AI HR Copilot</span></a></li>
+                <li class="nav-item"><a href="hr-analytics.html" class="nav-link"><i data-lucide="bar-chart-3"></i><span>Analytics</span></a></li>
+                <li class="nav-item"><a href="feedback.html" class="nav-link"><i data-lucide="message-square"></i><span>Feedback</span></a></li>
+            </nav>
+            <div class="profile-section">
+                <div class="profile-img" id="userInitial">H</div>
+                <div class="profile-info">
+                    <div style="font-weight: 600; font-size: 0.875rem;" id="userEmail">hr@nova.com</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">HR MANAGER</div>
+                </div>
+                <a href="#" id="logoutBtn" style="margin-left: auto; color: var(--text-secondary);"><i data-lucide="log-out" style="width: 18px;"></i></a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="navbar">
+                <div>
+                    <h2 style="font-size: 1.5rem; margin-bottom: 4px;">Attendance & Leaves</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.875rem;">Manage employee leave requests and attendance records.</p>
+                </div>
+                <div style="display: flex; gap: 16px; align-items: center;">
+                    <div class="card" style="padding: 8px 16px; display: flex; align-items: center; gap: 8px; margin-bottom: 0;">
+                        <i data-lucide="search" style="width: 16px; color: var(--text-secondary);"></i>
+                        <input type="text" id="globalSearch" placeholder="Search leaves..." style="background: transparent; border: none; padding: 4px; font-size: 0.875rem;">
+                    </div>
+                </div>
+            </header>
+
+            <div class="grid grid-2" style="grid-template-columns: 1fr; gap: 32px; max-width: 900px;">
+                <div style="display: flex; flex-direction: column; gap: 32px;">
+                    <!-- Leaves List -->
+                    <section class="card" style="padding: 32px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                            <h3 style="font-size: 1.125rem;">Leave Requests</h3>
+                            <div style="display: flex; gap: 8px;" id="filterBtns">
+                                <span class="status-badge status-pending" style="cursor: pointer;" onclick="filterLeaves('pending')">Pending</span>
+                                <span class="status-badge status-approved" style="cursor: pointer;" onclick="filterLeaves('approved')">Approved</span>
+                                <span class="status-badge" style="cursor: pointer; background: rgba(255,255,255,0.05);" onclick="filterLeaves('all')">All</span>
+                            </div>
+                        </div>
+                        <div id="leavesList">
+                            <p style="color: var(--text-secondary); text-align: center; padding: 20px;">Loading leaves...</p>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/sidebar.js"></script>
+    <script>
+        lucide.createIcons();
+        let allLeaves = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchLeaves();
+        });
+
+        async function fetchLeaves() {
+            try {
+                const res = await fetch('http://localhost:5000/leaves', {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('jwt_token')}` }
+                });
+                if (res.ok) {
+                    allLeaves = await res.json();
+                    renderLeaves(allLeaves);
+                } else {
+                    document.getElementById('leavesList').innerHTML = '<p style="color: red; text-align: center;">Failed to load leaves.</p>';
+                }
+            } catch (err) {
+                document.getElementById('leavesList').innerHTML = '<p style="color: red; text-align: center;">Network error occurred.</p>';
+            }
+        }
+
+        function renderLeaves(leaves) {
+            const list = document.getElementById('leavesList');
+            if (leaves.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 20px;">No leave requests found.</p>';
+                return;
+            }
+
+            list.innerHTML = leaves.map(l => `
+                <div class="leave-card">
+                    <div class="leave-header">
+                        <div>
+                            <h4 style="margin-bottom: 4px; font-size: 1.125rem;">${l.email}</h4>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">${l.type}</div>
+                        </div>
+                        <span class="status-badge status-${l.status}">${l.status}</span>
+                    </div>
+                    
+                    <div class="leave-details">
+                        <div><strong>Start Date:</strong> ${l.start}</div>
+                        <div><strong>End Date:</strong> ${l.end}</div>
+                    </div>
+                    
+                    ${l.reason ? `
+                    <div class="leave-reason">
+                        <strong style="display: block; margin-bottom: 4px; color: var(--text-primary);">Reason:</strong>
+                        ${l.reason}
+                    </div>` : ''}
+                    
+                    ${l.status === 'pending' ? `
+                    <div style="display: flex; gap: 12px; margin-top: 16px;">
+                        <button class="btn btn-primary" onclick="updateLeave(${l.id}, 'approved')">Approve Leave</button>
+                        <button class="btn btn-secondary" onclick="updateLeave(${l.id}, 'rejected')">Decline</button>
+                    </div>` : ''}
+                </div>
+            `).reverse().join('');
+        }
+
+        function filterLeaves(status) {
+            if (status === 'all') {
+                renderLeaves(allLeaves);
+            } else {
+                renderLeaves(allLeaves.filter(l => l.status === status));
+            }
+        }
+
+        async function updateLeave(id, newStatus) {
+            if(!confirm(`Are you sure you want to ${newStatus === 'approved' ? 'approve' : 'decline'} this leave?`)) return;
+            
+            try {
+                const res = await fetch(`http://localhost:5000/leaves/${id}`, {
+                    method: 'PATCH',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('jwt_token')}`
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                
+                if (res.ok) {
+                    fetchLeaves(); // Reload list
+                } else {
+                    alert('Failed to update leave status.');
+                }
+            } catch (err) {
+                alert('Network error.');
+            }
+        }
+    </script>
+</body>
+</html>

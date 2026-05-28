@@ -12,8 +12,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const appendMessage = (text, sender) => {
         const msgDiv = document.createElement('div');
-        msgDiv.classList.add('message', `message-${sender}`);
-        msgDiv.innerHTML = text.replace(/\n/g, '<br>');
+        msgDiv.className = `feedback-msg feedback-${sender}`;
+        msgDiv.style.maxWidth = '80%';
+        msgDiv.style.alignSelf = sender === 'ai' ? 'flex-start' : 'flex-end';
+        msgDiv.innerHTML = `
+            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 4px;">${sender === 'ai' ? 'HR Copilot' : 'You'}</div>
+            ${text.replace(/\n/g, '<br>')}
+        `;
         chatMessages.appendChild(msgDiv);
         chatMessages.scrollTop = chatMessages.scrollHeight;
     };
@@ -45,6 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (data) {
                 appendMessage(data.response, 'ai');
+                if (window.speakText) window.speakText(data.response);
             }
         } catch (error) {
             thinkingIndicator.style.display = 'none';

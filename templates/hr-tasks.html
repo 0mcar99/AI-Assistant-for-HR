@@ -14,11 +14,16 @@
                 <i data-lucide="shield-check"></i>
                 <span>Nova HR</span>
             </div>
+            
+            <button class="toggle-btn" id="sidebarToggle">
+                <i data-lucide="chevron-left"></i>
+            </button>
             <nav class="nav-menu">
                 <li class="nav-item"><a href="hr-dashboard.html" class="nav-link"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a></li>
                 <li class="nav-item"><a href="hr-jobs.html" class="nav-link"><i data-lucide="briefcase"></i><span>Jobs</span></a></li>
                 <li class="nav-item"><a href="hr-tasks.html" class="nav-link active"><i data-lucide="check-square"></i><span>Tasks</span></a></li>
                 <li class="nav-item"><a href="hr-candidates.html" class="nav-link"><i data-lucide="users"></i><span>Candidates</span></a></li>
+                <li class="nav-item"><a href="hr-attendance.html" class="nav-link"><i data-lucide="calendar"></i><span>Attendance</span></a></li>
                 <li class="nav-item"><a href="hr-copilot.html" class="nav-link"><i data-lucide="sparkles"></i><span>AI HR Copilot</span></a></li>
                 <li class="nav-item"><a href="hr-analytics.html" class="nav-link"><i data-lucide="bar-chart-3"></i><span>Analytics</span></a></li>
                 <li class="nav-item"><a href="feedback.html" class="nav-link"><i data-lucide="message-square"></i><span>Feedback</span></a></li>
@@ -38,6 +43,12 @@
                 <div>
                     <h2 style="font-size: 1.5rem; margin-bottom: 4px;">Task Assignment</h2>
                     <p style="color: var(--text-secondary); font-size: 0.875rem;">Delegate and track employee responsibilities.</p>
+                </div>
+                <div style="display: flex; gap: 16px; align-items: center;">
+                    <div class="card" style="padding: 8px 16px; display: flex; align-items: center; gap: 8px; margin-bottom: 0;">
+                        <i data-lucide="search" style="width: 16px; color: var(--text-secondary);"></i>
+                        <input type="text" id="globalSearch" placeholder="Search tasks..." style="background: transparent; border: none; padding: 4px; font-size: 0.875rem;">
+                    </div>
                 </div>
             </header>
 
@@ -97,3 +108,4 @@
     </script>
 </body>
 </html>
+

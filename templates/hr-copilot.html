@@ -6,6 +6,27 @@
     <title>AI HR Copilot - Nova HR</title>
     <link rel="stylesheet" href="/static/css/style.css">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        #chatMessages {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+            flex: 1;
+            padding: 20px;
+            background: rgba(32, 33, 36, 0.3);
+            border-radius: var(--radius);
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+        }
+        .chat-container-full {
+            height: calc(100vh - 160px);
+            display: flex;
+            flex-direction: column;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+    </style>
 </head>
 <body>
     <div class="app-container">
@@ -16,6 +37,10 @@
                 <span>Nova HR</span>
             </div>
             
+            
+            <button class="toggle-btn" id="sidebarToggle">
+                <i data-lucide="chevron-left"></i>
+            </button>
             <nav class="nav-menu">
                 <li class="nav-item">
                     <a href="hr-dashboard.html" class="nav-link">
@@ -41,7 +66,13 @@
                         <span>Candidates</span>
                     </a>
                 </li>
-                <li class="nav-item">
+                                <li class="nav-item">
+                    <a href="hr-attendance.html" class="nav-link">
+                        <i data-lucide="calendar"></i>
+                        <span>Attendance</span>
+                    </a>
+                </li>
+<li class="nav-item">
                     <a href="hr-copilot.html" class="nav-link active">
                         <i data-lucide="sparkles"></i>
                         <span>AI HR Copilot</span>
@@ -80,30 +111,36 @@
                     <h2>AI HR Copilot</h2>
                     <p style="color: var(--text-secondary); font-size: 0.875rem;">Your intelligent decision-making partner.</p>
                 </div>
-                <div class="status-badge status-completed">
-                    <i data-lucide="zap" style="width: 14px;"></i>
-                    AI Powered
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <button id="toggleSpeakerBtn" class="btn btn-secondary" style="padding: 10px;">
+                        <i data-lucide="volume-x" id="speakerIcon"></i>
+                    </button>
+                    <div class="status-badge status-completed">
+                        <i data-lucide="zap" style="width: 14px;"></i>
+                        AI Powered
+                    </div>
                 </div>
             </header>
 
-            <div class="chat-container">
-                <div class="chat-messages" id="chatMessages">
-                    <div class="message message-ai">
+            <div class="chat-container-full">
+                <div id="chatMessages">
+                    <div class="feedback-msg feedback-ai" style="max-width: 80%; align-self: flex-start;">
+                        <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 4px;">HR Copilot</div>
                         Hello! I am your AI HR Copilot. I can help you analyze employee performance, suggest candidates, or track pending tasks. How can I assist you today?
                     </div>
                 </div>
 
-                <div class="chat-input-area">
+                <div class="chat-input-area" style="background: var(--bg-secondary); padding: 16px; border-radius: 12px; border: 1px solid var(--border); margin-top: auto;">
                     <div class="thinking" id="thinkingIndicator">AI is thinking...</div>
-                    <div class="suggestions">
+                    <div class="suggestions" style="margin-bottom: 12px;">
                         <button class="suggestion-btn" onclick="sendSuggestion('Which tasks are pending?')">Pending Tasks</button>
                         <button class="suggestion-btn" onclick="sendSuggestion('Top candidates for frontend role')">Top Candidates</button>
                         <button class="suggestion-btn" onclick="sendSuggestion('Who are our top performing employees?')">Performance Insights</button>
                     </div>
-                    <form id="chatForm" class="input-wrapper">
-                        <input type="text" id="userInput" class="chat-input" placeholder="Type your HR question here..." required>
-                        <button type="submit" class="btn btn-primary">
-                            <i data-lucide="send" style="width: 18px;"></i>
+                    <form id="chatForm" class="input-wrapper" style="display: flex; gap: 12px; align-items: center;">
+                        <input type="text" id="userInput" class="chat-input" placeholder="Type your HR question here..." style="flex: 1; border: none; background: transparent; padding: 10px; font-size: 1rem;" required>
+                        <button type="submit" class="btn btn-primary" style="padding: 12px 20px;">
+                            <i data-lucide="send" style="width: 20px; height: 20px;"></i>
                         </button>
                     </form>
                 </div>
@@ -120,3 +157,4 @@
     </script>
 </body>
 </html>
+

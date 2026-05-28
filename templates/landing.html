@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova HR — AI-Powered HR Management Platform</title>
+  <meta name="description" content="Nova HR is a next-generation AI-powered HR management platform built for modern teams. Automate hiring, manage leaves, track performance, and more." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent: #FFFFFF;
+      --accent-mid: #E0E0E0;
+      --accent-glow: rgba(255, 255, 255, 0.05);
+      --bg-black: #0A0A0A;
+      --bg-card: #141414;
+      --bg-card2: #1E1E1E;
+      --border: #2E2E2E;
+      --border-hover: #444444;
+      --text-white: #FFFFFF;
+      --text-muted: #7D7D7D;
+      --text-dim: #444444;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: transparent; /* Changed from var(--bg-black) to reveal liquid-bg */
+      color: var(--text-white);
+      overflow-x: hidden;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 60px;
+      background: rgba(10, 10, 10, 0.5);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px;
+      color: var(--text-white);
+    }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      color: var(--text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text-white); }
+    .nav-cta {
+      display: flex; gap: 12px; align-items: center;
+    }
+    .btn-ghost {
+      padding: 9px 22px; border-radius: 8px; font-size: 0.875rem; font-weight: 600;
+      border: 1px solid var(--border); color: var(--text-white); text-decoration: none;
+      transition: all 0.2s; background: transparent; cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: #555555; color: var(--text-white); }
+    .btn-primary {
+      padding: 9px 22px; border-radius: 8px; font-size: 0.875rem; font-weight: 700;
+      background: #FFFFFF;
+      color: #000000; border: none; text-decoration: none; cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 120px 24px 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; top: -220px; left: 50%; transform: translateX(-50%);
+      width: 1000px; height: 800px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, black, transparent);
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
+      border-radius: 100px; padding: 6px 18px; font-size: 0.8rem; font-weight: 600;
+      color: var(--text-white); margin-bottom: 28px;
+      animation: fadeSlideDown 0.7s ease both;
+    }
+    .hero-badge span { width: 7px; height: 7px; border-radius: 50%; background: #7D7D7D; display: inline-block; animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 3.2rem);
+      font-weight: 800; line-height: 1.1; letter-spacing: -1px;
+      max-width: 700px;
+      animation: fadeSlideDown 0.8s ease 0.1s both;
+    }
+    .hero h1 .highlight {
+      color: #FFFFFF;
+    }
+    .hero p {
+      margin-top: 22px; font-size: 1.15rem; color: var(--text-muted); max-width: 580px;
+      line-height: 1.7; animation: fadeSlideDown 0.9s ease 0.2s both;
+    }
+    .hero-actions {
+      margin-top: 38px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+      animation: fadeSlideDown 1s ease 0.3s both;
+    }
+    .btn-large {
+      padding: 14px 34px; font-size: 1rem; border-radius: 10px;
+    }
+
+    .hero-stats {
+      margin-top: 70px; display: flex; gap: 48px; flex-wrap: wrap; justify-content: center;
+      animation: fadeSlideDown 1s ease 0.5s both;
+    }
+    .stat { text-align: center; }
+    .stat-num { font-size: 2rem; font-weight: 800; color: var(--text-white); }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── SECTION COMMON ─── */
+    section { padding: 96px 60px; max-width: 1200px; margin: 0 auto; }
+    .section-tag {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 800; letter-spacing: -1px; line-height: 1.15;
+    }
+    .section-sub {
+      margin-top: 14px; color: var(--text-muted); font-size: 1.05rem; max-width: 560px; line-height: 1.7;
+    }
+    .divider { width: 100%; height: 1px; background: var(--border); }
+
+    /* ─── FEATURES GRID ─── */
+    #features { padding-top: 60px; }
+    .features-header { text-align: center; margin-bottom: 60px; }
+    .features-header .section-sub { margin: 14px auto 0; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 28px;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+      position: relative; overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .feature-card:hover {
+      transform: translateY(-5px);
+      border-color: #444444;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      width: 50px; height: 50px; border-radius: 12px;
+      background: var(--bg-card2); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 18px;
+    }
+    .feature-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; color: var(--text-white); }
+    .feature-card p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; }
+    .feature-tag {
+      display: inline-block; margin-top: 14px; padding: 3px 10px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+      background: var(--bg-card2); color: var(--text-muted); border: 1px solid var(--border);
+    }
+
+    /* ─── TECH STACK ─── */
+    #tech { }
+    .tech-header { text-align: center; margin-bottom: 50px; }
+    .tech-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px;
+    }
+    .tech-pill {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px 16px; text-align: center;
+      transition: border-color 0.25s, transform 0.2s, box-shadow 0.25s;
+      cursor: default;
+    }
+    .tech-pill:hover { border-color: #555555; transform: scale(1.04); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); }
+    .tech-pill .t-icon { font-size: 1.8rem; margin-bottom: 8px; }
+    .tech-pill .t-name { font-size: 0.85rem; font-weight: 600; color: var(--text-white); }
+    .tech-pill .t-cat { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* ─── HOW IT WORKS ─── */
+    #how { }
+    .steps { display: flex; flex-direction: column; gap: 32px; margin-top: 50px; }
+    .step {
+      display: flex; gap: 28px; align-items: flex-start;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px 32px;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .step:hover { border-color: #444444; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2); }
+    .step-num {
+      min-width: 48px; height: 48px; border-radius: 12px;
+      background: #FFFFFF;
+      color: #000000; font-weight: 800; font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step-body h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+    .step-body p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; }
+
+    /* ─── CTA BANNER ─── */
+    .cta-banner {
+      margin: 0 60px 80px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px; padding: 70px 60px;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .cta-banner::before {
+      content: '';
+      position: absolute; top: -120px; left: 50%; transform: translateX(-50%);
+      width: 700px; height: 350px;
+      background: radial-gradient(ellipse, rgba(255, 255, 255, 0.02) 0%, transparent 75%);
+    }
+    .cta-banner h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: -1px; }
+    .cta-banner p { color: var(--text-muted); margin: 14px auto; max-width: 480px; font-size: 1.05rem; line-height: 1.7; }
+    .cta-banner .cta-btns { margin-top: 32px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 60px;
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+      text-align: center;
+    }
+    .footer-logo {
+      font-size: 1.3rem; font-weight: 800;
+      color: var(--text-white);
+    }
+    .footer-links { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; }
+    .footer-links a { font-size: 0.85rem; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--text-white); }
+    .footer-copy { font-size: 0.82rem; color: #555555; margin-top: 6px; }
+    .footer-copy span { color: var(--text-white); font-weight: 600; }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-black); }
+    ::-webkit-scrollbar-thumb { background: #2d2d2d; border-radius: 3px; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      section { padding: 60px 20px; }
+      .cta-banner { margin: 0 20px 60px; padding: 50px 24px; }
+      footer { padding: 32px 20px; }
+      .hero-stats { gap: 28px; }
+    }
+
+    /* Animate cards on scroll */
+    .animate-on-scroll {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .animate-on-scroll.visible { opacity: 1; transform: translateY(0); }
+    /* ─── LIQUID GLASS MOTION ─── */
+    .liquid-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; overflow: hidden; background: var(--bg-black); }
+    .liquid-bg::after { content: ''; position: absolute; inset: 0; backdrop-filter: blur(80px); -webkit-backdrop-filter: blur(80px); z-index: 1; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(30px); animation: moveBlob 20s infinite alternate cubic-bezier(0.4, 0, 0.2, 1); }
+    .blob-1 { width: 50vw; height: 50vw; max-width: 600px; max-height: 600px; background: rgba(59, 29, 104, 0.7); top: -10%; left: -10%; animation-delay: 0s; }
+    .blob-2 { width: 60vw; height: 60vw; max-width: 800px; max-height: 800px; background: rgba(26, 54, 93, 0.7); bottom: -20%; right: -10%; animation-delay: -5s; }
+    .blob-3 { width: 40vw; height: 40vw; max-width: 500px; max-height: 500px; background: rgba(42, 17, 64, 0.6); top: 30%; left: 30%; animation-delay: -10s; }
+    @keyframes moveBlob {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+      50% { transform: translate(15vw, 15vh) scale(1.1) rotate(180deg); }
+      100% { transform: translate(-10vw, 20vh) scale(0.9) rotate(360deg); }
+    }
+
+
+
+    /* ─── MODAL ─── */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+      z-index: 999; display: none; justify-content: center; align-items: center;
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .modal-overlay.active { display: flex; opacity: 1; }
+    .modal-content {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 32px; width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto;
+      transform: translateY(20px); transition: transform 0.3s; box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+    .modal-overlay.active .modal-content { transform: translateY(0); }
+    .modal-close { float: right; cursor: pointer; color: var(--text-muted); font-size: 1.5rem; line-height: 1; }
+    .modal-close:hover { color: white; }
+  </style>
+</head>
+<body>
+<div class="liquid-bg">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">⬡ Nova HR</div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#tech">Tech Stack</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#" id="announcementNavBtn" style="color: #a855f7; font-weight: 600;">🚀 Announcements</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="/login" class="btn-ghost">Login</a>
+    <a href="/signup" class="btn-primary">Get Started →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>The Future of HR is<br /><span class="highlight">Intelligent + Human</span></h1>
+  <p>Nova HR brings AI-powered hiring, smart task management, real-time analytics, and an HR Copilot together in one seamless platform built for modern teams.</p>
+  <div class="hero-actions">
+    <a href="/signup" class="btn-primary btn-large">Start Free →</a>
+    <a href="/login" class="btn-ghost btn-large">Sign In</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">20+</div><div class="stat-label">Employees Managed</div></div>
+    <div class="stat"><div class="stat-num">AI</div><div class="stat-label">Resume Screening</div></div>
+    <div class="stat"><div class="stat-num">9</div><div class="stat-label">Core Modules</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Role-Based Access</div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="features-header">
+    <div class="section-tag">✦ Features</div>
+    <h2 class="section-title">Everything Your HR Team Needs</h2>
+    <p class="section-sub">From AI-powered candidate screening to real-time analytics — every tool your HR needs, in one place.</p>
+  </div>
+
+  <div class="features-grid">
+
+    <div class="feature-card animate-on-scroll">
+      <div class="feature-icon">🤖</div>
+      <h3>AI Resume Screening</h3>
+      <p>Upload candidate PDFs and let Google Gemini AI automatically score, extract skills, and rank candidates for any open role — saving hours of manual review.</p>
+      <span class="feature-tag">Gemini AI</span>
+    </div>
+
+    <div class="feature-card animate-on-scroll">
+      <div class="feature-icon">🧠</div>
+      <h3>HR Copilot (AI Assistant)</h3>
+      <p>Ask your AI HR Copilot anything — "Who are the top candidates?", "Who has pending tasks?" — and get instant, data-driven answers powered by Gemini AI.</p>
+      <span class="feature-tag">AI Copilot</span>
+    </div>
+
+    <div class="feature-card animate-on-scroll">
+      <div class="feature-icon">💬</div>
+      <h3>Employee AI Chatbot</h3>
+      <p>Employees can ask HR policy questions 24/7. The Gemini-powered chatbot provides helpful, context-aware responses without any HR intervention needed.</p>
+      <span class="feature-tag">Chatbot</span>
+    </div>
+
+    <div class="feature-card animate-on-scroll">
+      <div class="feature-icon">📊</div>
+      <h3>Real-Time HR Analytics</h3>
+      <p>Visualize employee growth trends, hiring pipeline metrics, monthly leave patterns, and department breakdowns with live charts and interactive dashboards.</p>
+      <span class="feature-tag">Analytics</span>
+    </div>
+
+    <div class="feature-card animate-on-scroll">
+      <div class="feature-icon">👥</div>
+      <h3>Candidate & Job Tracking</h3>
+      <p>Post jobs, manage the full applicant pipeline from "Applied" to "Hired", update candidate statuses, and view AI-generated skill summaries for every applicant.</p>
+      <span class="feature-tag">ATS</span>
+    </div>
+
+    <div class="feature-card animate-on-scroll">
+      <div class="feature-icon">📋</div>
+      <h3>Task Management</h3>
+      <p>HR managers can create and assign tasks to employees with due dates and status tracking. Employees view their tasks on their personal dashboard in real time.</p>
+      <span class="feature-tag">Tasks</span>
+    </div>
+
+    <div class="feature-card animate-on-scroll">
+      <div class="feature-icon">🏖️</div>
+      <h3>Leave Management</h3>
+      <p>Employees apply for vacation, sick, or personal leave. HR managers approve or reject requests with automatic leave-balance deduction tracked per employee.</p>
+      <span class="feature-tag">Leave</span>
+    </div>
+
+    <div class="feature-card animate-on-scroll">
+      <div class="feature-icon">⭐</div>
+      <h3>Performance Feedback</h3>
+      <p>Managers submit structured feedback with 1–5 star ratings for each employee. Employees track their growth over time through their personal performance view.</p>
+      <span class="feature-tag">Feedback</span>
+    </div>
+
+    <div class="feature-card animate-on-scroll">
+      <div class="feature-icon">🛡️</div>
+      <h3>JWT Role-Based Auth</h3>
+      <p>Secure JWT token authentication with role separation — HR managers get full admin controls while employees only see their own data for complete privacy.</p>
+      <span class="feature-tag">Security</span>
+    </div>
+
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MODAL FOR JOBS -->
+<div class="modal-overlay" id="jobsModal">
+  <div class="modal-content">
+    <span class="modal-close" id="closeModal">&times;</span>
+    <h2 style="margin-top: 0; margin-bottom: 24px; font-size: 1.5rem;">Open Positions</h2>
+    <div id="jobListings" style="display: flex; flex-direction: column; gap: 16px;">
+        <div style="text-align: center; color: var(--text-secondary); width: 100%;">
+            Loading open positions...
+        </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- TECH STACK -->
+<section id="tech">
+  <div class="tech-header">
+    <div class="section-tag">⚙ Tech Stack</div>
+    <h2 class="section-title">Built With Modern Technologies</h2>
+    <p class="section-sub" style="margin: 14px auto 0;">A production-grade stack powering every feature under the hood.</p>
+  </div>
+
+  <div class="tech-grid">
+    <div class="tech-pill animate-on-scroll">
+      <div class="t-icon">🐍</div>
+      <div class="t-name">Python Flask</div>
+      <div class="t-cat">Backend Framework</div>
+    </div>
+    <div class="tech-pill animate-on-scroll">
+      <div class="t-icon">🗄️</div>
+      <div class="t-name">SQLite + SQLAlchemy</div>
+      <div class="t-cat">Database ORM</div>
+    </div>
+    <div class="tech-pill animate-on-scroll">
+      <div class="t-icon">🔐</div>
+      <div class="t-name">JWT Auth</div>
+      <div class="t-cat">Authentication</div>
+    </div>
+    <div class="tech-pill animate-on-scroll">
+      <div class="t-icon">✨</div>
+      <div class="t-name">Google Gemini AI</div>
+      <div class="t-cat">AI / LLM Engine</div>
+    </div>
+    <div class="tech-pill animate-on-scroll">
+      <div class="t-icon">📄</div>
+      <div class="t-name">PyMuPDF</div>
+      <div class="t-cat">PDF Resume Parser</div>
+    </div>
+    <div class="tech-pill animate-on-scroll">
+      <div class="t-icon">🌐</div>
+      <div class="t-name">HTML + CSS + JS</div>
+      <div class="t-cat">Frontend</div>
+    </div>
+    <div class="tech-pill animate-on-scroll">
+      <div class="t-icon">🔗</div>
+      <div class="t-name">REST API</div>
+      <div class="t-cat">Flask-CORS Enabled</div>
+    </div>
+    <div class="tech-pill animate-on-scroll">
+      <div class="t-icon">🔑</div>
+      <div class="t-name">dotenv</div>
+      <div class="t-cat">Env / Secrets</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-tag">→ How It Works</div>
+  <h2 class="section-title">Simple. Powerful. Smart.</h2>
+  <p class="section-sub">Get your entire HR workflow running in minutes with role-based dashboards.</p>
+
+  <div class="steps">
+    <div class="step animate-on-scroll">
+      <div class="step-num">01</div>
+      <div class="step-body">
+        <h3>Sign Up & Choose Your Role</h3>
+        <p>Create an account as an HR Manager or an Employee. Each role unlocks a tailored dashboard with relevant features and restricted access for security.</p>
+      </div>
+    </div>
+    <div class="step animate-on-scroll">
+      <div class="step-num">02</div>
+      <div class="step-body">
+        <h3>HR Posts Jobs & Screens Candidates</h3>
+        <p>Post open positions, let applicants upload resumes, and watch Gemini AI automatically score and rank every candidate based on their skills and fit for the role.</p>
+      </div>
+    </div>
+    <div class="step animate-on-scroll">
+      <div class="step-num">03</div>
+      <div class="step-body">
+        <h3>Manage Tasks, Leaves & Feedback</h3>
+        <p>Assign tasks to employees, approve or reject leave requests, and submit performance feedback — all from one unified HR dashboard with real-time updates.</p>
+      </div>
+    </div>
+    <div class="step animate-on-scroll">
+      <div class="step-num">04</div>
+      <div class="step-body">
+        <h3>Ask the AI Copilot Anything</h3>
+        <p>Use the HR Copilot to query your live database in plain English. Get instant summaries of pending work, top performers, and hiring recommendations.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-banner">
+  <h2>Ready to Transform Your HR?</h2>
+  <p>Join Nova HR and automate the most time-consuming parts of human resources management today.</p>
+  <div class="cta-btns">
+    <a href="/signup" class="btn-primary btn-large">Get Started Free →</a>
+    <a href="/login" class="btn-ghost btn-large">Sign In</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">⬡ Nova HR</div>
+  <div class="footer-links">
+    <a href="#features">Features</a>
+    <a href="#tech">Tech Stack</a>
+    <a href="#how">How It Works</a>
+    <a href="/login">Login</a>
+    <a href="/signup">Sign Up</a>
+  </div>
+  <p class="footer-copy">© 2026 Nova HR. All Rights Reserved to <span>Param Pachore</span>.</p>
+</footer>
+
+<script>
+  // Intersection Observer for scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+
+  // Navbar shrink on scroll
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('nav');
+    nav.style.padding = window.scrollY > 40 ? '12px 60px' : '18px 60px';
+  });
+  // Modal Logic
+  const announcementBtn = document.getElementById('announcementNavBtn');
+  const jobsModal = document.getElementById('jobsModal');
+  const closeModal = document.getElementById('closeModal');
+
+  announcementBtn.addEventListener('click', () => {
+    jobsModal.classList.add('active');
+  });
+  closeModal.addEventListener('click', () => {
+    jobsModal.classList.remove('active');
+  });
+  jobsModal.addEventListener('click', (e) => {
+    if (e.target === jobsModal) jobsModal.classList.remove('active');
+  });
+
+  // Fetch Jobs for Announcements Modal
+  document.addEventListener('DOMContentLoaded', async () => {
+      try {
+          const res = await fetch('http://127.0.0.1:5000/jobs');
+          if (res.ok) {
+              const jobs = await res.json();
+              const container = document.getElementById('jobListings');
+              if (jobs.length === 0) {
+                  container.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 20px;">No open positions at the moment. Check back later!</div>';
+              } else {
+                  container.innerHTML = jobs.map(j => `
+                      <div style="background: rgba(255,255,255,0.03); padding: 20px; border: 1px solid var(--border); border-radius: 12px; transition: transform 0.2s;">
+                          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                              <h3 style="margin: 0; font-size: 1.15rem;">${j.title}</h3>
+                              <span style="font-size: 0.7rem; color: var(--text-secondary); background: rgba(255,255,255,0.05); padding: 2px 8px; border-radius: 4px;">${j.posted_at.split('T')[0]}</span>
+                          </div>
+                          <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
+                              <strong>Experience:</strong> ${j.experience}
+                          </div>
+                          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                              ${j.skills.split(',').map(s => `<span style="background: var(--bg-hover); padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; color: var(--text-white);">${s.trim()}</span>`).join('')}
+                          </div>
+                      </div>
+                  `).join('');
+              }
+          }
+      } catch (err) {
+          console.error("Failed to load jobs", err);
+          document.getElementById('jobListings').innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 20px;">Unable to load open positions.</div>';
+      }
+  });
+</script>
+</body>
+</html>

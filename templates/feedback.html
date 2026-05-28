@@ -12,6 +12,10 @@
         <!-- Sidebar -->
         <aside class="sidebar">
             <div class="sidebar-logo"><i data-lucide="shield-check"></i><span>Nova HR</span></div>
+            
+            <button class="toggle-btn" id="sidebarToggle">
+                <i data-lucide="chevron-left"></i>
+            </button>
             <nav class="nav-menu">
                 <li class="nav-item">
                     <a href="hr-dashboard.html" class="nav-link">
@@ -37,7 +41,13 @@
                         <span>Candidates</span>
                     </a>
                 </li>
-                <li class="nav-item">
+                                <li class="nav-item">
+                    <a href="hr-attendance.html" class="nav-link">
+                        <i data-lucide="calendar"></i>
+                        <span>Attendance</span>
+                    </a>
+                </li>
+<li class="nav-item">
                     <a href="hr-copilot.html" class="nav-link">
                         <i data-lucide="sparkles"></i>
                         <span>AI HR Copilot</span>
@@ -72,10 +82,38 @@
             </header>
 
             <div style="max-width: 800px; margin: 0 auto;">
+                
+                <!-- HR Only Form -->
+                <div class="card" id="hrFeedbackForm" style="display: none; margin-bottom: 24px;">
+                    <h3 style="display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="send" style="width: 20px; color: var(--accent);"></i>
+                        Provide Employee Feedback
+                    </h3>
+                    <form id="submitFeedbackForm" style="margin-top: 16px;">
+                        <div class="grid grid-2" style="gap: 16px; margin-bottom: 16px;">
+                            <div class="form-group" style="margin: 0;">
+                                <label style="font-size: 0.875rem;">Select Employee</label>
+                                <select id="feedbackEmployee" required>
+                                    <option value="">Loading employees...</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin: 0;">
+                                <label style="font-size: 0.875rem;">Rating (1-5)</label>
+                                <input type="number" id="feedbackRating" min="1" max="5" value="5" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.875rem;">Feedback Comment</label>
+                            <textarea id="feedbackComment" rows="4" style="resize: vertical;" placeholder="Enter constructive feedback here..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="margin-top: 10px;">Submit Feedback</button>
+                    </form>
+                </div>
+
                 <div class="card" style="margin-bottom: 24px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                         <h3>Latest Peer Reviews</h3>
-                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.875rem;">Request Feedback</button>
+                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.875rem;" id="reqFeedbackBtn">Request Feedback</button>
                     </div>
                     
                     <div class="feedback-msg feedback-ai">
@@ -131,7 +169,73 @@
     <script src="/static/js/sidebar.js"></script>
     <script src="/static/js/dashboard.js"></script>
     <script>
-        lucide.createIcons();
+        document.addEventListener('DOMContentLoaded', async () => {
+            lucide.createIcons();
+            
+            const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            const hrFeedbackForm = document.getElementById('hrFeedbackForm');
+            const reqFeedbackBtn = document.getElementById('reqFeedbackBtn');
+            const selectEmployee = document.getElementById('feedbackEmployee');
+            const submitFeedbackForm = document.getElementById('submitFeedbackForm');
+
+            // Set up profile section
+            if (user.email) {
+                document.getElementById('userEmail').textContent = user.email;
+                document.getElementById('userInitial').textContent = user.email[0].toUpperCase();
+                document.getElementById('userRole').textContent = user.role.toUpperCase();
+            }
+
+            if (user.role === 'hr') {
+                // Show HR form, hide request button
+                hrFeedbackForm.style.display = 'block';
+                if (reqFeedbackBtn) reqFeedbackBtn.style.display = 'none';
+
+                // Fetch employees to populate dropdown
+                try {
+                    const users = await apiCall('/users');
+                    if (users && users.length > 0) {
+                        selectEmployee.innerHTML = '<option value="">Select Employee</option>' + 
+                            users.map(u => `<option value="${u.id}">${u.email}</option>`).join('');
+                    } else {
+                        selectEmployee.innerHTML = '<option value="">No employees found</option>';
+                    }
+                } catch (e) {
+                    console.error('Error fetching users:', e);
+                    selectEmployee.innerHTML = '<option value="">Error loading employees</option>';
+                }
+
+                // Handle submit feedback
+                submitFeedbackForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    
+                    const employee_id = document.getElementById('feedbackEmployee').value;
+                    const rating = document.getElementById('feedbackRating').value;
+                    const comment = document.getElementById('feedbackComment').value;
+
+                    const submitBtn = submitFeedbackForm.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.textContent;
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Submitting...';
+
+                    try {
+                        const res = await apiCall('/feedback', {
+                            method: 'POST',
+                            body: JSON.stringify({ employee_id, rating, comment })
+                        });
+                        if (res) {
+                            alert('Feedback submitted successfully!');
+                            submitFeedbackForm.reset();
+                        }
+                    } catch (err) {
+                        alert('Error submitting feedback: ' + err.message);
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = originalText;
+                    }
+                });
+            }
+        });
     </script>
 </body>
 </html>
+

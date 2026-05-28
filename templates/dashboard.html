@@ -42,6 +42,10 @@
                 <span>Nova HR</span>
             </div>
             
+            
+            <button class="toggle-btn" id="sidebarToggle">
+                <i data-lucide="chevron-left"></i>
+            </button>
             <nav class="nav-menu">
                 <li class="nav-item">
                     <a href="dashboard.html" class="nav-link active">
@@ -107,6 +111,10 @@
                     <p style="color: var(--text-secondary); font-size: 0.875rem;">Here is what's happening today.</p>
                 </div>
                 <div style="display: flex; gap: 16px; align-items: center;">
+                    <div class="card" style="padding: 8px 16px; display: flex; align-items: center; gap: 8px; margin-bottom: 0;">
+                        <i data-lucide="search" style="width: 16px; color: var(--text-secondary);"></i>
+                        <input type="text" id="globalSearch" placeholder="Search dashboard..." style="background: transparent; border: none; padding: 4px; font-size: 0.875rem;">
+                    </div>
                     <i data-lucide="bell" style="cursor: pointer; color: var(--text-secondary);"></i>
                 </div>
             </header>

@@ -52,8 +52,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (window.lucide) lucide.createIcons();
     }
 
+    // Sidebar Toggle Logic
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar = document.querySelector('.sidebar');
+    if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+        });
+    }
+
     // Helper for API calls
-    async function apiCall(endpoint, options = {}) {
+    window.apiCall = async function apiCall(endpoint, options = {}) {
         const token = localStorage.getItem('jwt_token');
         
         // Prevent sending "Bearer null" or "Bearer undefined" which causes 422 errors
@@ -585,6 +594,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 if (data) {
                     appendEmpMessage(data.response.replace(/\n/g, '<br>'), 'ai');
+                    if (window.speakText) window.speakText(data.response);
                 }
             } catch (err) {
                 appendEmpMessage(`Error: ${err.message || 'Could not reach HR Assistant.'}`, 'ai');
@@ -593,6 +603,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
         sendChatBtn.addEventListener('click', handleChat);
         chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleChat(); });
+    }
+
+    // === GLOBAL SEARCH LOGIC ===
+    const globalSearch = document.getElementById('globalSearch');
+    if (globalSearch) {
+        globalSearch.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            
+            // Identify list items to filter (most pages use .candidate-item)
+            let items = document.querySelectorAll('.candidate-item, .task-container .card, #empTaskList .card');
+            
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            // Special handling for section headers or empty messages if needed
+            // (Optional: can add logic to hide empty containers)
+        });
     }
 
     // === LOGOUT LOGIC ===
@@ -607,4 +640,43 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     fetchTasks();
+
+    // === FLOATING AI COPILOT BUTTON ===
+    if (!path.includes('copilot.html') && !path.includes('chatbot.html')) {
+        const fab = document.createElement('a');
+        fab.href = currentUser.role === 'hr' ? 'hr-copilot.html' : 'chatbot.html';
+        fab.className = 'ai-fab';
+        fab.innerHTML = '<i data-lucide="sparkles"></i>';
+        document.body.appendChild(fab);
+        if (window.lucide) lucide.createIcons();
+    }
+
+    // === TEXT-TO-SPEECH (TTS) LOGIC ===
+    window.ttsEnabled = false;
+    const speakerBtn = document.getElementById('toggleSpeakerBtn');
+    const speakerIcon = document.getElementById('speakerIcon');
+
+    if (speakerBtn) {
+        speakerBtn.addEventListener('click', () => {
+            window.ttsEnabled = !window.ttsEnabled;
+            speakerBtn.classList.toggle('active', window.ttsEnabled);
+            if (speakerIcon) {
+                speakerIcon.setAttribute('data-lucide', window.ttsEnabled ? 'volume-2' : 'volume-x');
+                if (window.lucide) lucide.createIcons();
+            }
+            if (!window.ttsEnabled) window.speechSynthesis.cancel();
+        });
+    }
+
+    window.speakText = function(text) {
+        if (!window.ttsEnabled || !window.speechSynthesis) return;
+        
+        // Clean markdown characters for better speech
+        const cleanText = text.replace(/\*\*/g, '').replace(/\*/g, '').replace(/#/g, '');
+        
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.rate = 1.05; // Slightly faster for natural feel
+        utterance.pitch = 1;
+        window.speechSynthesis.speak(utterance);
+    };
 });

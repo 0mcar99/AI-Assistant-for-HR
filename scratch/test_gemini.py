@@ -9,7 +9,7 @@ print(f"API Key found: {api_key[:10]}...{api_key[-5:] if api_key else 'None'}")
 if api_key:
     genai.configure(api_key=api_key)
     try:
-        model = genai.GenerativeModel('gemini-3-flash-preview')
+        model = genai.GenerativeModel('gemini-1.5-flash')
         response = model.generate_content("Say hello")
         print("Success:", response.text)
     except Exception as e:

@@ -16,6 +16,10 @@
                 <span>Nova HR</span>
             </div>
             
+            
+            <button class="toggle-btn" id="sidebarToggle">
+                <i data-lucide="chevron-left"></i>
+            </button>
             <nav class="nav-menu">
                 <li class="nav-item">
                     <a href="hr-dashboard.html" class="nav-link">
@@ -41,7 +45,13 @@
                         <span>Candidates</span>
                     </a>
                 </li>
-                <li class="nav-item">
+                                <li class="nav-item">
+                    <a href="hr-attendance.html" class="nav-link">
+                        <i data-lucide="calendar"></i>
+                        <span>Attendance</span>
+                    </a>
+                </li>
+<li class="nav-item">
                     <a href="hr-copilot.html" class="nav-link">
                         <i data-lucide="sparkles"></i>
                         <span>AI HR Copilot</span>
@@ -80,7 +90,7 @@
                 <div style="display: flex; gap: 16px; align-items: center;">
                     <div class="card" style="padding: 8px 16px; display: flex; align-items: center; gap: 8px;">
                         <i data-lucide="search" style="width: 16px; color: var(--text-secondary);"></i>
-                        <input type="text" placeholder="Search jobs..." style="background: transparent; border: none; padding: 4px; font-size: 0.875rem;">
+                        <input type="text" id="globalSearch" placeholder="Search jobs..." style="background: transparent; border: none; padding: 4px; font-size: 0.875rem;">
                     </div>
                 </div>
             </header>
@@ -148,3 +158,4 @@
     </script>
 </body>
 </html>
+
